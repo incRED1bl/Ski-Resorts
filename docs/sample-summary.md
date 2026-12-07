@@ -1,10 +1,10 @@
-# Описание выборки и график цены против длины трасс
+# Sample Summary and Price vs. Slope Length Plot
 
-Скрипт [`scripts/describe_sample.py`](../scripts/describe_sample.py) принимает подготовленную в [задаче #2](https://github.com/incRED1bl/Ski-Resorts/issues/2) выборку в виде CSV в UTF-8 с запятыми и заголовком (те же обязательные поля, что и в задаче #5: `ID`, `Country`, `Price`, `Total slopes`, `Highest point`, `Lowest point`).
+The script [`scripts/describe_sample.py`](../scripts/describe_sample.py) takes the prepared sample CSV from [issue #2](https://github.com/incRED1bl/Ski-Resorts/issues/2) (UTF-8 CSV with the same required columns as issue #5: `ID`, `Country`, `Price`, `Total slopes`, `Highest point`, `Lowest point`).
 
-## Запуск
+## How to Run
 
-Из корня репозитория, где `sample.csv` — согласованная выборка из #2:
+From the repository root, where `sample.csv` is the agreed sample from #2:
 
 ```bash
 uv sync --locked
@@ -14,34 +14,34 @@ uv run python scripts/describe_sample.py sample.csv \
   --plot-out figures/price_vs_slopes.png
 ```
 
-## Краткая таблица выборки
+## Summary Table
 
-Ниже приведены расчёты по предварительной выборке из `data/raw/resorts.csv` по правилам отбора из [`data/README.md`](../data/README.md) (`Price > 0`, `Total slopes > 0`, `Highest point >= Lowest point`, страны с не менее чем 2 курортами: **N = 478 курортов, 25 стран**). После слияния задачи #2 таблица и график пересчитываются той же командой на согласованном CSV.
+The statistics below are computed on the preliminary sample built from `data/raw/resorts.csv` using the filtering rules in [`data/README.md`](../data/README.md) (`Price > 0`, `Total slopes > 0`, `Highest point >= Lowest point`, countries with at least 2 resorts: **N = 478 resorts, 25 countries**). Once #2 is merged, the same command regenerates the table and chart on the final CSV.
 
-| Показатель | Ед. | N | Среднее | Ст. откл. | Мин | Q25 | Медиана | Q75 | Макс |
+| Variable | Unit | N | Mean | SD | Min | Q25 | Median | Q75 | Max |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Цена дневного ски-пасса (`Price`) | € | 478 | 50.07 | 20.84 | 17.0 | 37.0 | 46.0 | 55.0 | 141.0 |
-| Общая длина трасс (`Total slopes`) | км | 478 | 87.86 | 102.50 | 2.0 | 32.0 | 55.0 | 100.0 | 600.0 |
-| Перепад высот (`Highest - Lowest`) | м | 478 | 963.92 | 486.58 | 4.0 | 612.8 | 920.0 | 1248.8 | 2509.0 |
+| Adult day ski-pass price (`Price`) | € | 478 | 50.07 | 20.84 | 17.0 | 37.0 | 46.0 | 55.0 | 141.0 |
+| Total slope length (`Total slopes`) | km | 478 | 87.86 | 102.50 | 2.0 | 32.0 | 55.0 | 100.0 | 600.0 |
+| Vertical drop (`Highest - Lowest`) | m | 478 | 963.92 | 486.58 | 4.0 | 612.8 | 920.0 | 1248.8 | 2509.0 |
 
-### Состав выборки по странам
+### Sample Composition by Country
 
-Пять стран формируют почти три четверти выборки (72.8%):
+Five countries account for nearly three-quarters of the sample (72.8%):
 
-| Страна | Курортов | Доля, % |
+| Country | Resorts | Share, % |
 | --- | ---: | ---: |
 | Austria | 89 | 18.6 |
 | France | 80 | 16.7 |
 | United States | 77 | 16.1 |
 | Switzerland | 59 | 12.3 |
 | Italy | 43 | 9.0 |
-| Остальные 20 стран | 130 | 27.2 |
-| **Всего (25 стран)** | **478** | **100.0** |
+| Other (20 countries) | 130 | 27.2 |
+| **Total (25 countries)** | **478** | **100.0** |
 
-## График для слайдов
+## Chart for Slides
 
-![Цена ски-пасса и общая длина трасс](../figures/price_vs_slopes.png)
+![Ski-Pass Price vs. Total Slope Length](../figures/price_vs_slopes.png)
 
-## Наблюдение для слайдов
+## Key Observation for Slides
 
-> В исходных данных длина трасс сильно скошена вправо (медиана — 55 км при максимуме 600 км), а цены курортов США (до 141 € при 100–250 км трасс) систематически лежат выше европейских, включая крупнейшие зоны катания на 400–600 км (48–66 €) — поэтому в основной модели мы логарифмируем переменные и сравниваем курорты внутри одной страны.
+> Total slope length is strongly right-skewed (median 55 km vs. max 600 km), and US resorts (up to €141 at 100–250 km of slopes) sit systematically above European resorts — including mega-resorts with 400–600 km of slopes (€48–66) — which motivates taking logarithms and controlling for country fixed effects in our main model.

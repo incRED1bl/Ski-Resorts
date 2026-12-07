@@ -137,7 +137,7 @@ def plot_price_vs_slopes(sample: pd.DataFrame, output_path: Path) -> plt.Figure:
             color="#2B5B84",
             edgecolors="white",
             linewidths=0.4,
-            label=f"Остальные страны (n = {len(other)})",
+            label=f"Other countries (n = {len(other)})",
         )
         ax.scatter(
             us["Total slopes"],
@@ -147,7 +147,7 @@ def plot_price_vs_slopes(sample: pd.DataFrame, output_path: Path) -> plt.Figure:
             color="#D95F02",
             edgecolors="white",
             linewidths=0.4,
-            label=f"США (n = {len(us)})",
+            label=f"United States (n = {len(us)})",
         )
         ax.legend(
             frameon=True, facecolor="white", edgecolor="#DDDDDD", loc="upper right"
@@ -163,10 +163,10 @@ def plot_price_vs_slopes(sample: pd.DataFrame, output_path: Path) -> plt.Figure:
             linewidths=0.4,
         )
 
-    ax.set_xlabel("Общая длина трасс, км", fontsize=11)
-    ax.set_ylabel("Цена дневного ски-пасса (взрослый), €", fontsize=11)
+    ax.set_xlabel("Total slopes (km)", fontsize=11)
+    ax.set_ylabel("Adult day ski-pass price (€)", fontsize=11)
     ax.set_title(
-        "Цена ски-пасса и общая длина трасс",
+        "Ski-Pass Price vs. Total Slope Length",
         fontsize=13,
         fontweight="bold",
         pad=18,
@@ -174,7 +174,7 @@ def plot_price_vs_slopes(sample: pd.DataFrame, output_path: Path) -> plt.Figure:
     ax.text(
         0.5,
         1.015,
-        f"Выборка: {n_resorts} курортов, {n_countries} стран",
+        f"Sample: {n_resorts} resorts, {n_countries} countries",
         transform=ax.transAxes,
         ha="center",
         va="bottom",

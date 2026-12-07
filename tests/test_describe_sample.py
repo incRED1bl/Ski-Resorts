@@ -81,7 +81,7 @@ class DescribeSampleTest(unittest.TestCase):
                     out = Path(tmpdir) / "plot.png"
                     fig = plot_price_vs_slopes(df, out)
                     ax = fig.axes[0]
-                    self.assertIn("км", ax.get_xlabel())
+                    self.assertIn("km", ax.get_xlabel())
                     self.assertIn("€", ax.get_ylabel())
                     self.assertTrue(out.exists())
                     self.assertGreater(out.stat().st_size, 0)
