@@ -1,32 +1,40 @@
-name: Sprint setup
-
+name: Simplify project issues
 on:
   push:
-    branches: [main]
-    paths:
-      - .github/workflows/sprints.yml
-      - scripts/sync-sprints.sh
-  workflow_dispatch:
-  issue_comment:
-    types: [created]
+    branches: [chore/plain-issues]
+    paths: [.github/workflows/sprints.yml]
 
 permissions:
-  contents: read
   issues: write
 
 jobs:
-  sync:
-    if: >-
-      github.ref == 'refs/heads/main' &&
-      (github.event_name != 'issue_comment' ||
-       (github.event.comment.user.login == 'Levonidor' &&
-        contains(fromJSON('[2,7,9]'), github.event.issue.number)))
-    concurrency: sprint-setup
+  cleanup:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: bash scripts/sync-sprints.sh
+      - name: Detach issues and close the two project milestones
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          for issue in {2..9}; do
+            milestone=$(gh api "$api/issues/$issue" --jq '.milestone.number // 0')
+            if [[ $milestone == 1 || $milestone == 2 ]]; then
+              gh api -X PATCH "$api/issues/$issue" --input - --silent <<< '{"milestone":null}'
+            fi
+          done
+          while IFS='|' read -r number title; do
+            current=$(gh api "$api/milestones/$number")
+            [[ $(jq -r .title <<< "$current") == "$title" ]]
+            gh api -X PATCH "$api/milestones/$number" -f state=closed --silent
+            gh api "$api/milestones/$number" --jq '[.title, .state] | @tsv'
+          done <<'MILESTONES'
+          1|Спринт 1 · Данные и МНК
+          2|Спринт 2 · Диагностика и защита
+          MILESTONES
+          for label in sprint-1 sprint-2 sprint-tracker blocked ready P1 P2; do
+            used=$(gh api "$api/issues?state=all&labels=$label&per_page=1" --jq length)
+            if [[ $used == 0 ]]; then
+              gh api -X DELETE "$api/labels/$label" --silent
+            fi
+          done
