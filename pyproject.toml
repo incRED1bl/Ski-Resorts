@@ -1,0 +1,12 @@
+[project]
+name = "ski-resorts"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib==3.10.8",
+    "pandas==2.2.3",
+    "statsmodels==0.14.5",
+]
+
+[dependency-groups]
+dev = ["ruff==0.14.10"]
