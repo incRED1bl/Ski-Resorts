@@ -1,6 +1,6 @@
 # OLS Assumption Diagnostics and Standard Errors (Main Model)
 
-The script [`scripts/diagnose_ols.py`](../scripts/diagnose_ols.py) takes the prepared sample CSV from [issue #2](https://github.com/incRED1bl/Ski-Resorts/issues/2) (same UTF-8 schema as `scripts/estimate_ols.py` in #5) and checks Gauss–Markov assumptions for the main model:
+The script [`scripts/diagnose_ols.py`](../scripts/diagnose_ols.py) takes the prepared sample CSV from [issue #2](https://github.com/incRED1bl/Ski-Resorts/issues/2) and checks Gauss–Markov assumptions for the main model from #5:
 
 $$
 \ln P_i = \alpha_1 + \beta_1 \ln L_i + \gamma V_i + \delta_{c(i)} + \varepsilon_i.
@@ -18,9 +18,11 @@ uv run python scripts/diagnose_ols.py sample.csv \
   --plot-out figures/residuals_vs_fitted.png
 ```
 
+Without `--se-out`, the SE comparison table is printed to `stdout`. `--tests-out` and `--plot-out` are written only when specified.
+
 ## Residuals vs. Fitted Values
 
-The figures below are computed on the preliminary sample built using the rules in [`data/README.md`](../data/README.md) (**N = 478 resorts, 25 countries**, `df_resid = 451`, $R^2 = 0.8007$). Once #2 is merged, the same command reproduces the final tables and plot.
+The figures below are computed on the preliminary sample built using the rules in [`data/README.md`](../data/README.md) (**N = 478 resorts, 25 countries**, `df_resid = 451`). Once #2 is merged, the same command reproduces the final tables and plot.
 
 ![Residuals vs. Fitted Values (Main Model)](../figures/residuals_vs_fitted.png)
 
@@ -55,10 +57,10 @@ No — the qualitative conclusion holds. Switching to HC3 increases the standard
 HC3 fixes inference under heteroskedasticity, but other classical assumptions remain open to question:
 
 1. **Zero conditional mean / exogeneity ($E[\varepsilon_i \mid X] = 0$) — the key limitation.** Even within the same country and at the same vertical drop, unobserved resort attributes (lift quality and capacity, snow reliability, proximity to major cities, brand prestige, local demand) correlate with both slope length and pass prices. Reverse causality is also plausible if higher pass revenues finance slope expansion. Therefore $\hat\beta_1$ captures a conditional association rather than a causal effect.
-2. **Functional form linearity.** At the upper end of fitted values ($\widehat{\ln P} > 4.4$), residuals skew positive (and a Ramsey RESET test rejects strict linearity, $F = 20.30, p < 0.001$), suggesting that slope elasticity may vary across countries or resort sizes.
+2. **Functional form linearity.** At the upper end of fitted values ($\widehat{\ln P} > 4.4$), residuals are systematically positive, suggesting possible nonlinearity or omitted functional terms in the log-linear specification.
 3. **Error independence (within-country / ski-area clustering).** Resorts within the same country — and especially within the same interconnected ski domain (e.g., multiple entries for Les 3 Vallées in France) — share regional pricing shocks. HC3 corrects for individual-level heteroskedasticity, not within-cluster correlation.
-4. **High leverage in small countries.** Countries with only two resorts have hat-matrix diagonal $h_{ii} \approx 0.50$ (max `0.503`), which is why HC3 (scaling squared residuals by $(1 - h_{ii})^{-2}$) is noticeably more conservative than classical SEs. Sensitivity to country composition and influential resorts is tested in [issue #7](https://github.com/incRED1bl/Ski-Resorts/issues/7).
+4. **High leverage in small countries.** In countries with only two resorts, each resort carries high leverage ($h_{ii} \ge 0.5$), which is why HC3 (scaling squared residuals by $(1 - h_{ii})^{-2}$) is noticeably more conservative than classical SEs. Sensitivity to country composition and influential resorts is checked in [issue #7](https://github.com/incRED1bl/Ski-Resorts/issues/7).
 
 ## Speaker Note for Defense
 
-"For the main model, we plotted residuals against fitted values and ran a Breusch–Pagan test: homoskedasticity is strongly rejected ($LM = 124.8, p < 0.001$), with residual dispersion widening visibly for higher-priced resorts. Recalculating inference with HC3 robust standard errors increases the SE on log slope length by 1.77×, from 0.0109 to 0.0193, widening the 95% CI to `[0.087, 0.163]`. The positive association remains highly significant ($p < 0.001$), but causal interpretation is still limited by unobserved resort quality, potential within-country error clustering, and heterogeneous elasticities."
+"For the main model, we plotted residuals against fitted values and ran a Breusch–Pagan test: homoskedasticity is strongly rejected ($LM = 124.8, p < 0.001$), with residual dispersion widening visibly for higher-priced resorts. Recalculating inference with HC3 robust standard errors increases the SE on log slope length by 1.77×, from 0.0109 to 0.0193, widening the 95% CI to `[0.087, 0.163]`. The positive association remains highly significant ($p < 0.001$), but causal interpretation is still limited by unobserved resort quality, potential within-country error clustering, and possible nonlinearity."
