@@ -105,6 +105,6 @@ class DiagnoseOlsTest(unittest.TestCase):
             fig = plot_residuals_vs_fitted(self.sample, out)
             ax = fig.axes[0]
             self.assertIn("ln(Price)", ax.get_xlabel())
-            self.assertIn("Остатки", ax.get_ylabel())
+            self.assertIn("OLS residuals", ax.get_ylabel())
             self.assertTrue(out.exists())
             self.assertGreater(out.stat().st_size, 0)

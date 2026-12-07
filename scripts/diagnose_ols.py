@@ -176,13 +176,13 @@ def plot_residuals_vs_fitted(sample: pd.DataFrame, output_path: Path) -> plt.Fig
         linewidths=0.4,
     )
     ax.axhline(
-        0.0, color="#C44E52", linestyle="--", linewidth=1.3, label="Нулевой остаток"
+        0.0, color="#C44E52", linestyle="--", linewidth=1.3, label="Zero residual"
     )
 
-    ax.set_xlabel("Предсказанное значение ln(Price)", fontsize=11)
-    ax.set_ylabel("Остатки МНК (ln цены)", fontsize=11)
+    ax.set_xlabel("Fitted ln(Price)", fontsize=11)
+    ax.set_ylabel("OLS residuals (log price)", fontsize=11)
     ax.set_title(
-        "Остатки против предсказаний (основная модель)",
+        "Residuals vs. Fitted Values (Main Model)",
         fontsize=13,
         fontweight="bold",
         pad=18,
@@ -190,7 +190,7 @@ def plot_residuals_vs_fitted(sample: pd.DataFrame, output_path: Path) -> plt.Fig
     ax.text(
         0.5,
         1.015,
-        f"N = {n_resorts} курортов, {n_countries} стран · Тест Бройша–Пагана: LM = {bp_lm:.1f} ({p_text})",
+        f"N = {n_resorts} resorts, {n_countries} countries · Breusch–Pagan: LM = {bp_lm:.1f} ({p_text})",
         transform=ax.transAxes,
         ha="center",
         va="bottom",

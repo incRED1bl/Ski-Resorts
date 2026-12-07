@@ -1,14 +1,14 @@
-# Диагностика предпосылок и стандартные ошибки (основная модель)
+# OLS Assumption Diagnostics and Standard Errors (Main Model)
 
-Скрипт [`scripts/diagnose_ols.py`](../scripts/diagnose_ols.py) принимает подготовленную в [задаче #2](https://github.com/incRED1bl/Ski-Resorts/issues/2) выборку в том же формате CSV (UTF-8), что и `scripts/estimate_ols.py` из #5, и проверяет предпосылки для основной модели:
+The script [`scripts/diagnose_ols.py`](../scripts/diagnose_ols.py) takes the prepared sample CSV from [issue #2](https://github.com/incRED1bl/Ski-Resorts/issues/2) (same UTF-8 schema as `scripts/estimate_ols.py` in #5) and checks Gauss–Markov assumptions for the main model:
 
 $$
 \ln P_i = \alpha_1 + \beta_1 \ln L_i + \gamma V_i + \delta_{c(i)} + \varepsilon_i.
 $$
 
-## Запуск
+## How to Run
 
-Из корня репозитория, где `sample.csv` — согласованная выборка из #2:
+From the repository root, where `sample.csv` is the agreed sample from #2:
 
 ```bash
 uv sync --locked
@@ -18,47 +18,47 @@ uv run python scripts/diagnose_ols.py sample.csv \
   --plot-out figures/residuals_vs_fitted.png
 ```
 
-## График остатков против предсказаний
+## Residuals vs. Fitted Values
 
-Расчёты ниже выполнены на предварительной выборке по правилам [`data/README.md`](../data/README.md) (**N = 478 курортов, 25 стран**, `df_resid = 451`, $R^2 = 0.8007$). После слияния #2 все числа и график пересчитываются той же командой.
+The figures below are computed on the preliminary sample built using the rules in [`data/README.md`](../data/README.md) (**N = 478 resorts, 25 countries**, `df_resid = 451`, $R^2 = 0.8007$). Once #2 is merged, the same command reproduces the final tables and plot.
 
-![Остатки против предсказаний (основная модель)](../figures/residuals_vs_fitted.png)
+![Residuals vs. Fitted Values (Main Model)](../figures/residuals_vs_fitted.png)
 
-На графике видно непостоянство разброса остатков: в средней зоне ($\widehat{\ln P} \in [3.8, 4.2]$) остатки сгруппированы плотно, а на краях распределения (особенно при $\widehat{\ln P} > 4.2$, где сосредоточены курорты США) дисперсия заметно расширяется.
+Residual spread is clearly non-constant: residuals are tightly clustered in the middle range ($\widehat{\ln P} \in [3.8, 4.2]$) and fan out noticeably at both ends, especially for $\widehat{\ln P} > 4.2$ (predominantly US resorts).
 
-## Тест на гетероскедастичность
+## Heteroskedasticity Tests
 
-В модели 24 фиктивные переменные стран, поэтому полный тест Уайта с попарными произведениями дамми неинформативен (дает вырожденные произведения). Уместны стьюдентизированный **тест Бройша–Пагана** (на всех регрессорах) и **специальный тест Уайта** Вулдриджа (на $\hat y$ и $\hat y^2$):
+Because the main model includes 24 country dummy variables, a full White test with all pairwise dummy interactions is degenerate. Instead, we run the studentized **Breusch–Pagan test** (on all regressors) and **Wooldridge's special White test** (on $\hat y$ and $\hat y^2$):
 
-| Тест | LM-статистика | df | LM p-value | F-статистика | F p-value |
+| Test | LM statistic | df | LM p-value | F statistic | F p-value |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Бройша–Пагана (полная матрица $X$) | 124.76 | 26 | $7.24 \times 10^{-15}$ | 6.13 | $1.42 \times 10^{-17}$ |
-| Специальный тест Уайта ($\hat y, \hat y^2$) | 36.14 | 2 | $1.42 \times 10^{-8}$ | 19.43 | $7.78 \times 10^{-9}$ |
+| Breusch–Pagan (full $X$) | 124.76 | 26 | $7.24 \times 10^{-15}$ | 6.13 | $1.42 \times 10^{-17}$ |
+| Special White ($\hat y, \hat y^2$) | 36.14 | 2 | $1.42 \times 10^{-8}$ | 19.43 | $7.78 \times 10^{-9}$ |
 
-**Результат теста:** нулевая гипотеза гомоскедастичности уверенно отвергается на любом стандартном уровне значимости ($p < 0.001$ по обоим тестам). Использование обычных (гомоскедастических) стандартных ошибок некорректно.
+**Test result:** homoskedasticity is strongly rejected at any conventional significance level ($p < 0.001$ in both tests). Classical (homoskedastic) OLS standard errors are invalid here.
 
-## Сравнение обычных и HC3 стандартных ошибок для $\hat\beta_1$
+## Classical vs. HC3 Standard Errors for $\hat\beta_1$
 
-Коэффициент при $\ln(\text{Total slopes})$ одинаков в обоих расчётах ($\hat\beta_1 = 0.1251$), различаются стандартная ошибка, 95% ДИ и p-value:
+The point estimate on $\ln(\text{Total slopes})$ is identical ($\hat\beta_1 = 0.1251$), while the standard error, 95% CI, and p-value change substantially:
 
-| Тип стандартных ошибок | $\hat\beta_1$ | SE | 95% ДИ | p-value (двусторонний) | p-value ($H_1: \beta_1 > 0$) |
+| SE type | $\hat\beta_1$ | SE | 95% CI | Two-sided p-value | One-sided p-value ($H_1: \beta_1 > 0$) |
 | --- | ---: | ---: | --- | ---: | ---: |
-| Обычные (классический МНК) | 0.1251 | 0.0109 | `[0.1037, 0.1465]` | $6.02 \times 10^{-27}$ | $3.01 \times 10^{-27}$ |
-| Робастные **HC3** | 0.1251 | 0.0193 | `[0.0872, 0.1629]` | $9.34 \times 10^{-11}$ | $4.67 \times 10^{-11}$ |
+| Classical OLS | 0.1251 | 0.0109 | `[0.1037, 0.1465]` | $6.02 \times 10^{-27}$ | $3.01 \times 10^{-27}$ |
+| Robust **HC3** | 0.1251 | 0.0193 | `[0.0872, 0.1629]` | $9.34 \times 10^{-11}$ | $4.67 \times 10^{-11}$ |
 
-**Меняется ли статистический вывод?**
+**Does the statistical conclusion change?**
 
-Нет, качественный вывод сохраняется: после перехода к HC3 стандартная ошибка вырастает в **1.77 раза** (на 77%), а 95% доверительный интервал заметно расширяется — с `[0.1037, 0.1465]` до `[0.0872, 0.1629]` (для разницы длины трасс на 10% это `[0.83%, 1.56%]` вместо `[0.99%, 1.41%]`). При этом интервал остаётся строго выше нуля ($p < 0.001$), поэтому гипотеза $H_0: \beta_1 \le 0$ по-прежнему уверенно отвергается.
+No — the qualitative conclusion holds. Switching to HC3 increases the standard error by **1.77×** (+77%) and widens the 95% CI from `[0.1037, 0.1465]` to `[0.0872, 0.1629]` (for a 10% difference in slope length, `[0.83%, 1.56%]` vs. `[0.99%, 1.41%]`). The interval remains strictly above zero ($p < 0.001$), so $H_0: \beta_1 \le 0$ is still decisively rejected.
 
-## Какие предпосылки остаются спорными
+## Remaining Debatable Assumptions
 
-HC3 исправляет статистический вывод при гетероскедастичности, но не устраняет остальные потенциальные нарушения предпосылок:
+HC3 fixes inference under heteroskedasticity, but other classical assumptions remain open to question:
 
-1. **Экзогенность ($E[\varepsilon_i \mid X] = 0$) — главная спорная предпосылка.** Даже внутри одной страны и при равном перепаде высот на цену и длину трасс одновременно влияют ненаблюдаемые факторы: современность подъёмников, близость к крупным городам, снежная надёжность, премиальность бренда и локальный спрос. Возможна и обратная причинность: более высокие доходы от ски-пассов позволяют расширять сеть трасс. Поэтому $\hat\beta_1$ отражает условную связь, а не чистый причинный эффект.
-2. **Линейность функциональной формы.** На правом краю графика остатков ($\widehat{\ln P} > 4.4$) заметно преобладание положительных остатков (тест Рамси RESET также отвергает строго линейную форму, $F = 20.30, p < 0.001$): эластичность цены по длине трасс может отличаться между странами или у сверхкрупных курортов.
-3. **Независимость ошибок (кластеризация внутри стран и регионов).** Курорты одной страны и тем более одной объединённой зоны катания (например, несколько станций Les 3 Vallées во Франции) подвержены общим региональным ценовым шокам. HC3 учитывает гетероскедастичность отдельных наблюдений, но не внутрикластерную корреляцию ошибок.
-4. **Высокий leverage малых стран.** В странах с 2 курортами диагональ проекционной матрицы $h_{ii} \approx 0.50$ (максимум 0.503), из-за чего именно HC3 (делящий квадраты остатков на $(1 - h_{ii})^2$) работает заметно консервативнее обычных ошибок. Устойчивость к составу стран и влиятельным курортам дополнительно проверяется в [задаче #7](https://github.com/incRED1bl/Ski-Resorts/issues/7).
+1. **Zero conditional mean / exogeneity ($E[\varepsilon_i \mid X] = 0$) — the key limitation.** Even within the same country and at the same vertical drop, unobserved resort attributes (lift quality and capacity, snow reliability, proximity to major cities, brand prestige, local demand) correlate with both slope length and pass prices. Reverse causality is also plausible if higher pass revenues finance slope expansion. Therefore $\hat\beta_1$ captures a conditional association rather than a causal effect.
+2. **Functional form linearity.** At the upper end of fitted values ($\widehat{\ln P} > 4.4$), residuals skew positive (and a Ramsey RESET test rejects strict linearity, $F = 20.30, p < 0.001$), suggesting that slope elasticity may vary across countries or resort sizes.
+3. **Error independence (within-country / ski-area clustering).** Resorts within the same country — and especially within the same interconnected ski domain (e.g., multiple entries for Les 3 Vallées in France) — share regional pricing shocks. HC3 corrects for individual-level heteroskedasticity, not within-cluster correlation.
+4. **High leverage in small countries.** Countries with only two resorts have hat-matrix diagonal $h_{ii} \approx 0.50$ (max `0.503`), which is why HC3 (scaling squared residuals by $(1 - h_{ii})^{-2}$) is noticeably more conservative than classical SEs. Sensitivity to country composition and influential resorts is tested in [issue #7](https://github.com/incRED1bl/Ski-Resorts/issues/7).
 
-## Реплика Феди для защиты
+## Speaker Note for Defense
 
-«Для основной модели мы построили график остатков против предсказаний и провели тест Бройша–Пагана: гомоскедастичность уверенно отвергается ($LM = 124.8, p < 0.001$), разброс остатков заметно растёт на дорогих курортах. После пересчёта с робастными ошибками HC3 стандартная ошибка при длине трасс выросла в 1.77 раза — с 0.0109 до 0.0193, а 95% ДИ расширился до `[0.087, 0.163]`. Статистическая значимость положительной связи сохраняется ($p < 0.001$), но для причинной интерпретации всё ещё мешают ненаблюдаемые характеристики курортов, возможная кластеризация ошибок внутри стран и неоднородность эластичности».
+"For the main model, we plotted residuals against fitted values and ran a Breusch–Pagan test: homoskedasticity is strongly rejected ($LM = 124.8, p < 0.001$), with residual dispersion widening visibly for higher-priced resorts. Recalculating inference with HC3 robust standard errors increases the SE on log slope length by 1.77×, from 0.0109 to 0.0193, widening the 95% CI to `[0.087, 0.163]`. The positive association remains highly significant ($p < 0.001$), but causal interpretation is still limited by unobserved resort quality, potential within-country error clustering, and heterogeneous elasticities."
