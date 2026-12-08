@@ -4,11 +4,11 @@ The script [`scripts/describe_sample.py`](../scripts/describe_sample.py) takes t
 
 ## How to Run
 
-From the repository root, where `sample.csv` is the agreed sample from #2:
+From the repository root, using the common sample at `data/processed/resorts.csv` from [PR #16](https://github.com/incRED1bl/Ski-Resorts/pull/16). This command requires that PR's CSV; it is not included in this branch before #16 is merged.
 
 ```bash
 uv sync --locked
-uv run python scripts/describe_sample.py sample.csv \
+uv run python scripts/describe_sample.py data/processed/resorts.csv \
   --table-out sample-summary.csv \
   --countries-out sample-countries.csv \
   --plot-out figures/price_vs_slopes.png
@@ -16,7 +16,7 @@ uv run python scripts/describe_sample.py sample.csv \
 
 ## Summary Table
 
-The statistics below are computed on the preliminary sample built from `data/raw/resorts.csv` using the filtering rules in [`data/README.md`](../data/README.md) (`Price > 0`, `Total slopes > 0`, `Highest point >= Lowest point`, countries with at least 2 resorts: **N = 478 resorts, 25 countries**). Once #2 is merged, the same command regenerates the table and chart on the final CSV.
+The statistics below were checked against the common CSV in [PR #16 at `ac7e995`](https://github.com/incRED1bl/Ski-Resorts/tree/ac7e995c5b2d7a4507f771384b22f0f859aa1e14): **N = 478 resorts, 25 countries**. Its SHA-256 is `b78622e9dc95fbb9e585600ec104d1a1da6fd5947bbdced8f4e82a446d669822`. The summary tables agree with the values below and the regenerated chart matches the committed PNG byte for byte. The sample keeps positive prices and slope lengths, valid elevation order, complete model fields, and at least two resorts per country after filtering. Once #16 is merged, the command above uses the CSV directly from the repository.
 
 | Variable | Unit | N | Mean | SD | Min | Q25 | Median | Q75 | Max |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -44,4 +44,8 @@ Five countries account for nearly three-quarters of the sample (72.8%):
 
 ## Key Observation for Slides
 
-> Total slope length is strongly right-skewed (median 55 km vs. max 600 km), and US resorts (up to €141 at 100–250 km of slopes) sit systematically above European resorts — including mega-resorts with 400–600 km of slopes (€48–66) — which motivates taking logarithms and controlling for country fixed effects in our main model.
+> Total slope length is strongly right-skewed (median 55 km vs. max 600 km). Among resorts with 100–250 km of slopes, the median ski-pass price is €99 in the United States (29 resorts) and €49 in Europe (66 resorts). This descriptive comparison motivates taking logarithms and controlling for country fixed effects in our main model.
+
+The 100–250 km interval includes both endpoints. Europe is identified by joining `Continent` from the raw CSV to the common sample on `ID`; it is not defined as all non-US resorts. These medians do not control for vertical drop or other resort characteristics.
+
+For the slide assembly in [#9](https://github.com/incRED1bl/Ski-Resorts/issues/9), use the chart above and the quoted observation together. The chart and summary tables use all 478 resorts; only the median comparison uses the 100–250 km subset.
